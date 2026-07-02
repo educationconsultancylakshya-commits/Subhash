@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpecIQ — AI Spec Intelligence Platform</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- =============== LOGIN / LANDING =============== -->
+<div id="loginScreen" class="login-screen active">
+    <div class="login-box">
+        <div class="brand">
+            <div class="brand-icon"><i class="fa-solid fa-microchip"></i></div>
+            <h1>SpecIQ</h1>
+            <p>AI-Powered Spec Intelligence Platform</p>
+        </div>
+        <div class="login-tabs">
+            <button class="tab-btn active" onclick="switchTab('signin')">Sign In</button>
+            <button class="tab-btn" onclick="switchTab('signup')">Sign Up</button>
+        </div>
+        <form id="signinForm" class="auth-form active" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" value="subhash@findability.pro" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" value="demo1234" required>
+            </div>
+            <button type="submit" class="btn-primary btn-block">Sign In</button>
+            <div class="oauth">
+                <button type="button" class="btn-oauth"><i class="fa-brands fa-microsoft"></i> Microsoft 365</button>
+                <button type="button" class="btn-oauth"><i class="fa-brands fa-google"></i> Google</button>
+            </div>
+        </form>
+        <form id="signupForm" class="auth-form" onsubmit="handleLogin(event)">
+            <div class="form-group"><label>Full Name</label><input type="text" required></div>
+            <div class="form-group"><label>Email</label><input type="email" required></div>
+            <div class="form-group"><label>Organization</label><input type="text" required></div>
+            <div class="form-group"><label>Password</label><input type="password" required></div>
+            <button type="submit" class="btn-primary btn-block">Create Account</button>
+        </form>
+    </div>
+    <div class="login-side">
+        <h2>Turn spec sheets into structured product data — instantly.</h2>
+        <ul>
+            <li><i class="fa-solid fa-check-circle"></i> AI extraction across PDFs, Word & images</li>
+            <li><i class="fa-solid fa-check-circle"></i> Bulk attribute onboarding via Excel</li>
+            <li><i class="fa-solid fa-check-circle"></i> Confidence-based validation desk</li>
+            <li><i class="fa-solid fa-check-circle"></i> Export to Excel, Power BI, SharePoint</li>
+        </ul>
+    </div>
+</div>
+
+<!-- =============== MAIN APP =============== -->
+<div id="mainApp" class="main-app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-microchip"></i>
+            <span>SpecIQ</span>
+        </div>
+        <nav class="nav-menu">
+            <a class="nav-item active" data-view="dashboard" onclick="navigate('dashboard')">
+                <i class="fa-solid fa-house"></i><span>Dashboard</span>
+            </a>
+            <a class="nav-item" data-view="projects" onclick="navigate('projects')">
+                <i class="fa-solid fa-folder-tree"></i><span>Projects</span>
+            </a>
+            <a class="nav-item" data-view="attributes" onclick="navigate('attributes')">
+                <i class="fa-solid fa-list-check"></i><span>Attributes</span>
+            </a>
+            <a class="nav-item" data-view="upload" onclick="navigate('upload')">
+                <i class="fa-solid fa-cloud-arrow-up"></i><span>Upload Specs</span>
+            </a>
+            <a class="nav-item" data-view="processing" onclick="navigate('processing')">
+                <i class="fa-solid fa-robot"></i><span>AI Processing</span>
+            </a>
+            <a class="nav-item" data-view="validation" onclick="navigate('validation')">
+                <i class="fa-solid fa-clipboard-check"></i><span>Validation Desk</span>
+            </a>
+            <a class="nav-item" data-view="results" onclick="navigate('results')">
+                <i class="fa-solid fa-chart-column"></i><span>Results Hub</span>
+            </a>
+            <a class="nav-item" data-view="analytics" onclick="navigate('analytics')">
+                <i class="fa-solid fa-chart-pie"></i><span>Analytics</span>
+            </a>
+            <a class="nav-item" data-view="settings" onclick="navigate('settings')">
+                <i class="fa-solid fa-gear"></i><span>Settings</span>
+            </a>
+        </nav>
+        <div class="user-card">
+            <div class="avatar">SK</div>
+            <div>
+                <div class="user-name">Subhash Kumar</div>
+                <div class="user-role">Data Scientist</div>
+            </div>
+            <i class="fa-solid fa-right-from-bracket" onclick="logout()" title="Logout"></i>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="content">
+
+        <!-- Top bar -->
+        <header class="topbar">
+            <div class="breadcrumb" id="breadcrumb">Home / Dashboard</div>
+            <div class="topbar-actions">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input placeholder="Search projects, attributes, files...">
+                </div>
+                <button class="icon-btn" title="Notifications"><i class="fa-solid fa-bell"></i><span class="badge">3</span></button>
+                <button class="icon-btn" title="Help"><i class="fa-solid fa-circle-question"></i></button>
+            </div>
+        </header>
+
+        <!-- ============ DASHBOARD VIEW ============ -->
+        <section id="view-dashboard" class="view active">
+            <div class="page-header">
+                <div>
+                    <h1>Welcome back, Subhash 👋</h1>
+                    <p class="subtitle">Here's what's happening with your spec extractions today.</p>
+                </div>
+                <button class="btn-primary" onclick="navigate('projects')"><i class="fa-solid fa-plus"></i> New Project</button>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card kpi-blue">
+                    <div class="kpi-icon"><i class="fa-solid fa-folder"></i></div>
+                    <div><div class="kpi-value" id="kpi-projects">6</div><div class="kpi-label">Active Projects</div></div>
+                </div>
+                <div class="kpi-card kpi-green">
+                    <div class="kpi-icon"><i class="fa-solid fa-file-lines"></i></div>
+                    <div><div class="kpi-value" id="kpi-specs">47</div><div class="kpi-label">Spec Sheets Processed</div></div>
+                </div>
+                <div class="kpi-card kpi-purple">
+                    <div class="kpi-icon"><i class="fa-solid fa-bullseye"></i></div>
+                    <div><div class="kpi-value" id="kpi-accuracy">94.2%</div><div class="kpi-label">Extraction Accuracy</div></div>
+                </div>
+                <div class="kpi-card kpi-orange">
+                    <div class="kpi-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div><div class="kpi-value" id="kpi-review">12</div><div class="kpi-label">Awaiting Review</div></div>
+                </div>
+            </div>
+
+            <div class="two-col">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Recent Projects</h3>
+                        <a href="#" onclick="navigate('projects')">View all →</a>
+                    </div>
+                    <table class="data-table">
+                        <thead><tr><th>Project</th><th>Category</th><th>Files</th><th>Accuracy</th><th>Status</th></tr></thead>
+                        <tbody id="recent-projects"></tbody>
+                    </table>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Weekly Extraction Trend</h3></div>
+                    <canvas id="dashChart" height="180"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h3>Quick Actions</h3></div>
+                <div class="quick-actions">
+                    <div class="qa-tile" onclick="navigate('attributes')"><i class="fa-solid fa-list-check"></i><div>Define Attributes</div></div>
+                    <div class="qa-tile" onclick="navigate('upload')"><i class="fa-solid fa-cloud-arrow-up"></i><div>Upload Spec Sheets</div></div>
+                    <div class="qa-tile" onclick="navigate('validation')"><i class="fa-solid fa-clipboard-check"></i><div>Validate AI Output</div></div>
+                    <div class="qa-tile" onclick="navigate('results')"><i class="fa-solid fa-file-excel"></i><div>Export Excel Report</div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ PROJECTS VIEW ============ -->
+        <section id="view-projects" class="view">
+            <div class="page-header">
+                <div><h1>Projects</h1><p class="subtitle">Organize spec extraction efforts by product category.</p></div>
+                <button class="btn-primary" onclick="openModal('projectModal')"><i class="fa-solid fa-plus"></i> New Project</button>
+            </div>
+            <div class="filter-bar">
+                <input class="search-inline" placeholder="Search projects..." oninput="filterProjects(this.value)">
+                <select><option>All Categories</option><option>Fiber</option><option>Copper Cable</option><option>Connectivity</option></select>
+                <select><option>All Statuses</option><option>In Progress</option><option>Review</option><option>Completed</option></select>
+            </div>
+            <div id="projectsGrid" class="projects-grid"></div>
+        </section>
+
+        <!-- ============ ATTRIBUTES VIEW ============ -->
+        <section id="view-attributes" class="view">
+            <div class="page-header">
+                <div><h1>Attribute Studio</h1><p class="subtitle">Define what the AI should extract from spec sheets.</p></div>
+                <div class="header-actions">
+                    <button class="btn-secondary" onclick="downloadAttrTemplate()"><i class="fa-solid fa-download"></i> Download Template</button>
+                    <button class="btn-secondary" onclick="document.getElementById('attrFile').click()"><i class="fa-solid fa-file-excel"></i> Bulk Upload</button>
+                    <input type="file" id="attrFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleAttrBulkUpload(event)">
+                    <button class="btn-primary" onclick="openModal('attrModal')"><i class="fa-solid fa-plus"></i> Add Attribute</button>
+                </div>
+            </div>
+
+            <div class="tabs-bar">
+                <button class="tab active" onclick="switchAttrTab(event,'library')">Attribute Library</button>
+                <button class="tab" onclick="switchAttrTab(event,'synonyms')">Synonyms</button>
+                <button class="tab" onclick="switchAttrTab(event,'rules')">Validation Rules</button>
+            </div>
+
+            <div id="tab-library" class="tab-panel active">
+                <div class="filter-bar">
+                    <input class="search-inline" placeholder="Search attributes..." oninput="filterAttrs(this.value)">
+                    <select id="attrTypeFilter" onchange="filterAttrs()"><option value="">All Types</option><option>String</option><option>Numeric</option><option>Boolean</option><option>Numeric Range</option><option>List</option></select>
+                </div>
+                <div class="card no-pad">
+                    <table class="data-table sticky">
+                        <thead><tr>
+                            <th><input type="checkbox"></th>
+                            <th>Attribute Name</th><th>Type</th><th>Description</th>
+                            <th>Allowed Values</th><th>Unit</th><th>Required</th><th>Actions</th>
+                        </tr></thead>
+                        <tbody id="attrTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-synonyms" class="tab-panel">
+                <div class="card">
+                    <h3>AI Synonym Engine</h3>
+                    <p class="hint">Teach the AI that different OEM terms mean the same thing.</p>
+                    <table class="data-table">
+                        <thead><tr><th>Canonical Term</th><th>Synonyms</th><th>Attribute</th><th>Actions</th></tr></thead>
+                        <tbody>
+                            <tr><td>Conductor Size</td><td>AWG, Wire Gauge, Gauge</td><td>Conductor Size</td><td><button class="btn-mini"><i class="fa-solid fa-pen"></i></button></td></tr>
+                            <tr><td>Jacket Color</td><td>Outer Color, Sheath Color</td><td>Jacket Color</td><td><button class="btn-mini"><i class="fa-solid fa-pen"></i></button></td></tr>
+                            <tr><td>Fiber Count</td><td>Strand Count, No. of Fibers</td><td>Fiber Count</td><td><button class="btn-mini"><i class="fa-solid fa-pen"></i></button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-rules" class="tab-panel">
+                <div class="card">
+                    <h3>Validation Rules</h3>
+                    <p class="hint">Auto-flag AI output if it violates business rules.</p>
+                    <ul class="rule-list">
+                        <li><span class="rule-cond">IF Fiber Type = OM4 AND Mode = Singlemode</span> <span class="rule-then">→ Flag as Conflict</span></li>
+                        <li><span class="rule-cond">IF Fiber Count &lt; 1 OR &gt; 288</span> <span class="rule-then">→ Reject</span></li>
+                        <li><span class="rule-cond">IF Voltage Rating is empty</span> <span class="rule-then">→ Route to Specialist</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ UPLOAD VIEW ============ -->
+        <section id="view-upload" class="view">
+            <div class="page-header">
+                <div><h1>Spec Upload Center</h1><p class="subtitle">Upload up to 30 spec sheets. AI will extract automatically.</p></div>
+                <button class="btn-primary" onclick="processUploaded()"><i class="fa-solid fa-robot"></i> Run AI Extraction</button>
+            </div>
+
+            <div class="upload-controls">
+                <div class="form-inline">
+                    <label>Project</label>
+                    <select id="uploadProject"></select>
+                </div>
+                <div class="form-inline">
+                    <label>Manufacturer</label>
+                    <select id="uploadBrand">
+                        <option>Belden</option><option>Panduit</option><option>CommScope</option>
+                        <option>Corning</option><option>Southwire</option><option>Genesis</option>
+                        <option>Leviton</option><option>Hubbell</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="dropzone" id="dropzone" onclick="document.getElementById('specFiles').click()">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <h3>Drop up to 30 spec sheets here</h3>
+                <p>PDF · DOCX · PNG · JPG · TIFF (Max 30 files, 20 MB each)</p>
+                <button class="btn-secondary">Browse Files</button>
+                <input type="file" id="specFiles" multiple accept=".pdf,.docx,.png,.jpg,.jpeg,.tiff" style="display:none" onchange="handleSpecUpload(event)">
+            </div>
+
+            <div class="card no-pad">
+                <table class="data-table">
+                    <thead><tr><th>#</th><th>File</th><th>Brand</th><th>Size</th><th>Pages</th><th>AI Status</th><th>Actions</th></tr></thead>
+                    <tbody id="uploadTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ============ PROCESSING VIEW ============ -->
+        <section id="view-processing" class="view">
+            <div class="page-header">
+                <div><h1>AI Processing Pipeline</h1><p class="subtitle">Live view of the extraction engine.</p></div>
+            </div>
+
+            <div class="pipeline">
+                <div class="step done"><div class="step-num">1</div><div><h4>Ingestion</h4><p>Files stored to SharePoint</p></div></div>
+                <div class="step done"><div class="step-num">2</div><div><h4>OCR</h4><p>Azure Document Intelligence</p></div></div>
+                <div class="step active"><div class="step-num">3</div><div><h4>GPT Extraction</h4><p>Attribute mapping in progress...</p></div></div>
+                <div class="step"><div class="step-num">4</div><div><h4>Confidence Scoring</h4><p>Per-value probability</p></div></div>
+                <div class="step"><div class="step-num">5</div><div><h4>Validation Queue</h4><p>Route to reviewer</p></div></div>
+            </div>
+
+            <div class="two-col">
+                <div class="card">
+                    <h3>Live Processing Queue</h3>
+                    <div id="processingQueue"></div>
+                </div>
+                <div class="card">
+                    <h3>Extraction Prompt (editable)</h3>
+                    <textarea class="prompt-editor" rows="10">You are a product data extraction specialist for wire, cable and connectivity products.
+
+Given the attached spec sheet, extract values for these attributes:
+{{attributes}}
+
+Rules:
+- Return valid JSON only.
+- Use "N/A" if the attribute is not present.
+- Normalize units (AWG, mm, MHz, V).
+- Include a confidence score (0-100) for each value.
+- Cite the page number where the value was found.</textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ VALIDATION DESK ============ -->
+        <section id="view-validation" class="view">
+            <div class="page-header">
+                <div><h1>Validation Desk</h1><p class="subtitle">Verify AI-extracted values against the source.</p></div>
+                <div class="header-actions">
+                    <button class="btn-secondary" onclick="bulkApprove()"><i class="fa-solid fa-check-double"></i> Approve High Confidence</button>
+                    <button class="btn-primary" onclick="saveValidation()"><i class="fa-solid fa-floppy-disk"></i> Save Progress</button>
+                </div>
+            </div>
+
+            <div class="validation-toolbar">
+                <select id="valFile" onchange="renderValidation()"></select>
+                <div class="conf-legend">
+                    <span class="dot high"></span> High (≥90%)
+                    <span class="dot mid"></span> Medium (70-89%)
+                    <span class="dot low"></span> Low (&lt;70%)
+                    <span class="dot missing"></span> Missing
+                </div>
+                <div class="progress-mini">
+                    <span id="valProgress">0/0 validated</span>
+                    <div class="pbar"><div class="pfill" id="valBar" style="width:0%"></div></div>
+                </div>
+            </div>
+
+            <div class="validation-layout">
+                <div class="val-left card no-pad">
+                    <div class="val-header">
+                        <h4>Extracted Attributes</h4>
+                    </div>
+                    <div id="valList" class="val-list"></div>
+                </div>
+                <div class="val-right">
+                    <div class="card">
+                        <h4 id="valAttrName">Select an attribute</h4>
+                        <div id="valDetail" class="val-detail"></div>
+                    </div>
+                    <div class="card">
+                        <h4><i class="fa-solid fa-file-lines"></i> Source Evidence</h4>
+                        <div id="valSource" class="val-source">Click an attribute on the left to see the source snippet from the spec sheet.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ RESULTS HUB ============ -->
+        <section id="view-results" class="view">
+            <div class="page-header">
+                <div><h1>Results Hub</h1><p class="subtitle">Cleaned, structured product dataset.</p></div>
+                <div class="header-actions">
+                    <button class="btn-secondary" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                    <button class="btn-secondary" onclick="exportExcel()"><i class="fa-solid fa-file-excel"></i> Export Excel</button>
+                    <button class="btn-primary" onclick="alert('Sent to Power BI dataset (simulated)')"><i class="fa-solid fa-chart-line"></i> Push to Power BI</button>
+                </div>
+            </div>
+
+            <div class="kpi-grid small">
+                <div class="kpi-card"><div class="kpi-value">47</div><div class="kpi-label">Products</div></div>
+                <div class="kpi-card"><div class="kpi-value">658</div><div class="kpi-label">Attributes Extracted</div></div>
+                <div class="kpi-card"><div class="kpi-value">94.2%</div><div class="kpi-label">Correct</div></div>
+                <div class="kpi-card"><div class="kpi-value">2.1%</div><div class="kpi-label">Missing</div></div>
+                <div class="kpi-card"><div class="kpi-value">3.7%</div><div class="kpi-label">Needs Review</div></div>
+            </div>
+
+            <div class="filter-bar">
+                <input class="search-inline" placeholder="Search part numbers, brands..." oninput="filterResults(this.value)">
+                <select onchange="filterResultBrand(this.value)"><option value="">All Brands</option><option>Belden</option><option>Panduit</option><option>Corning</option><option>Genesis</option></select>
+                <select><option>All Statuses</option><option>Approved</option><option>Pending</option></select>
+            </div>
+
+            <div class="card no-pad">
+                <table class="data-table" id="resultsTable">
+                    <thead id="resultsHead"></thead>
+                    <tbody id="resultsBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ============ ANALYTICS VIEW ============ -->
+        <section id="view-analytics" class="view">
+            <div class="page-header">
+                <div><h1>Analytics Dashboard</h1><p class="subtitle">Extraction quality and reviewer productivity.</p></div>
+            </div>
+            <div class="analytics-grid">
+                <div class="card"><h3>Extraction Accuracy by Category</h3><canvas id="chart1"></canvas></div>
+                <div class="card"><h3>Confidence Distribution</h3><canvas id="chart2"></canvas></div>
+                <div class="card"><h3>Files Processed / Week</h3><canvas id="chart3"></canvas></div>
+                <div class="card"><h3>Top Missing Attributes</h3><canvas id="chart4"></canvas></div>
+            </div>
+        </section>
+
+        <!-- ============ SETTINGS ============ -->
+        <section id="view-settings" class="view">
+            <div class="page-header"><div><h1>Settings</h1></div></div>
+            <div class="settings-grid">
+                <div class="card">
+                    <h3><i class="fa-solid fa-plug"></i> Integrations</h3>
+                    <ul class="integration-list">
+                        <li><i class="fa-brands fa-microsoft"></i> SharePoint <span class="pill green">Connected</span></li>
+                        <li><i class="fa-solid fa-database"></i> Dataverse <span class="pill green">Connected</span></li>
+                        <li><i class="fa-solid fa-brain"></i> Azure OpenAI <span class="pill green">Connected</span></li>
+                        <li><i class="fa-solid fa-file-lines"></i> Document Intelligence <span class="pill green">Connected</span></li>
+                        <li><i class="fa-solid fa-chart-line"></i> Power BI <span class="pill amber">Configure</span></li>
+                        <li><i class="fa-solid fa-bolt"></i> Power Automate <span class="pill green">3 flows active</span></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-users"></i> Team & Roles</h3>
+                    <table class="data-table">
+                        <thead><tr><th>Member</th><th>Role</th></tr></thead>
+                        <tbody>
+                            <tr><td>Subhash Kumar</td><td><span class="pill blue">Data Scientist</span></td></tr>
+                            <tr><td>Vinod Kumar</td><td><span class="pill purple">Specialist</span></td></tr>
+                            <tr><td>Priya Sharma</td><td><span class="pill gray">Reviewer</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-shield-halved"></i> AI Confidence Thresholds</h3>
+                    <div class="threshold"><label>Auto-approve above</label><input type="range" min="80" max="100" value="95"><span>95%</span></div>
+                    <div class="threshold"><label>Flag for review below</label><input type="range" min="50" max="90" value="70"><span>70%</span></div>
+                    <div class="threshold"><label>Route to specialist below</label><input type="range" min="30" max="70" value="50"><span>50%</span></div>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-bell"></i> Notifications</h3>
+                    <label class="switch-row"><input type="checkbox" checked> Teams alert on low-confidence batch</label>
+                    <label class="switch-row"><input type="checkbox" checked> Email digest daily</label>
+                    <label class="switch-row"><input type="checkbox"> Slack integration</label>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- =============== MODALS =============== -->
+<div class="modal" id="attrModal">
+    <div class="modal-box">
+        <div class="modal-head"><h3>Add Attribute</h3><i class="fa-solid fa-xmark" onclick="closeModal('attrModal')"></i></div>
+        <form onsubmit="addAttribute(event)">
+            <div class="form-group"><label>Attribute Name *</label><input id="a-name" required></div>
+            <div class="two-cols">
+                <div class="form-group"><label>Type *</label>
+                    <select id="a-type"><option>String</option><option>Numeric</option><option>Numeric Range</option><option>Boolean</option><option>List</option></select>
+                </div>
+                <div class="form-group"><label>Unit</label><input id="a-unit" placeholder="e.g. MHz, AWG, V"></div>
+            </div>
+            <div class="form-group"><label>Description</label><textarea id="a-desc" rows="2"></textarea></div>
+            <div class="form-group"><label>Allowed Values</label><input id="a-values" placeholder="Pipe-separated e.g. OM3|OM4|OM5"></div>
+            <div class="form-group"><label class="switch-row"><input type="checkbox" id="a-req"> Required attribute</label></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeModal('attrModal')">Cancel</button>
+                <button type="submit" class="btn-primary">Save Attribute</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal" id="projectModal">
+    <div class="modal-box">
+        <div class="modal-head"><h3>New Project</h3><i class="fa-solid fa-xmark" onclick="closeModal('projectModal')"></i></div>
+        <form onsubmit="addProject(event)">
+            <div class="form-group"><label>Project Name *</label><input id="p-name" required></div>
+            <div class="two-cols">
+                <div class="form-group"><label>Category</label>
+                    <select id="p-cat"><option>Fiber</option><option>Copper Cable</option><option>Connectivity</option><option>Power / Electrical</option><option>Audio / Video</option></select>
+                </div>
+                <div class="form-group"><label>Owner</label><input id="p-owner" value="Subhash Kumar"></div>
+            </div>
+            <div class="form-group"><label>Description</label><textarea id="p-desc" rows="2"></textarea></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeModal('projectModal')">Cancel</button>
+                <button type="submit" class="btn-primary">Create Project</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
